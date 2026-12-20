@@ -162,11 +162,11 @@
         <details id="trace">
           <summary>
             <span class="trace-icon" aria-hidden="true"><svg class="icon"><use href="#enter"/></svg></span>
-            <span>Why did the word come back?<small>Follow the Enter key through the app and the Japanese input method.</small></span>
+            <span>How did one word get sent twice?<small>Follow two presses of the same Enter key.</small></span>
             <span class="expand" aria-hidden="true"></span>
           </summary>
           <div class="trace-body">
-            <p>As a native Japanese speaker, I use Enter for two different tasks. To see where my app confused them, I traced the first Enter in Edge with the Windows Japanese input method (IME).</p>
+            <p>As a native Japanese speaker, I often press Enter mid-sentence to confirm a word with my Japanese input method (IME). <a href="#references">Intercom and Cursor users</a> have reported messages going out at that moment. I built my own chat demo to test one possible cause.</p>
             <ol class="timeline" aria-label="How the duplicate happened before the fix">
               <li>
                 <p class="progress">First Enter · Confirm</p>
@@ -187,15 +187,28 @@
                 <p>In a follow-up test I pressed Enter to send the restored draft. That put a second copy of the word in the history.</p>
               </li>
             </ol>
-            <div class="technical">
+            <div class="technical" id="enter-comparison">
+              <div class="explanation">
+                <h3>Why does one chat send too early?</h3>
+                <p>I couldn’t reproduce the early send in my first demo. To find out why, I recorded both Enter presses in Edge using the Windows Japanese IME.</p>
+                <p>I pressed <strong>the same Enter key twice</strong>, first to confirm <span lang="ja">日本語</span> and then to send it. The physical key (<code>code</code>) was <code>Enter</code> both times. Edge reported <code>key</code> as <code>Process</code> while the IME was active, then as <code>Enter</code> once the word was confirmed.</p>
+                <p>That explained why my first demo waited. It checked whether <code>key</code> was <code>Enter</code>. What if I checked only the physical key instead?</p>
+                <h4>Before the fix</h4>
+                <p>I set the “Before” chat to send on the physical Enter key alone. It sent <span lang="ja">日本語</span> while the IME was still confirming the word.</p>
+                <h4>After the fix</h4>
+                <p>The shortcut now ignores Enter during composition, when <code>keyCode</code> is <code>229</code>, or when <code>key</code> isn’t <code>Enter</code>. When I tried again, the first press kept <span lang="ja">日本語</span> in the draft. The second sent it once.</p>
+              </div>
               <div class="evidence">
-                <div class="evidence-head"><i></i> First Enter · Edge 159</div>
-                <dl>
-                  <div><dt>Physical key <code>code</code></dt><dd>Enter</dd></div>
-                  <div><dt>Reported key <code>key</code></dt><dd>Process</dd></div>
-                  <div><dt>Composing <code>isComposing</code></dt><dd>true</dd></div>
-                  <div><dt>Legacy value <code>keyCode</code></dt><dd>229</dd></div>
-                </dl>
+                <div class="evidence-head" id="trace-source"><i></i> Edge 159 · Japanese IME</div>
+                <table class="key-events" aria-labelledby="trace-source">
+                  <thead><tr><th scope="col">Field</th><th scope="col">Confirm</th><th scope="col">Send</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row"><code>code</code></th><td>Enter</td><td>Enter</td></tr>
+                    <tr class="reported"><th scope="row"><code>key</code></th><td>Process</td><td>Enter</td></tr>
+                    <tr><th scope="row"><code>isComposing</code></th><td>true</td><td>false</td></tr>
+                    <tr><th scope="row"><code>keyCode</code></th><td>229</td><td>13</td></tr>
+                  </tbody>
+                </table>
                 <div id="what-i-saw">
                   <div class="insight">
                     <b>4 <em>ms</em></b>
@@ -206,12 +219,6 @@
                     <p>In a separate test, <span lang="ja">日本語</span> seemed to flicker briefly when I pressed Enter to confirm it. After the fix, the text looked steady.</p>
                   </div>
                 </div>
-              </div>
-              <div>
-                <h3>What the key meant</h3>
-                <p>My first prototype checked the key’s meaning, and I couldn’t reproduce the early send. The trace gave me a clue. Edge reported the physical key as <code>Enter</code> but its meaning as <code>Process</code>. The IME was still working.</p>
-                <p>I reproduced the bug in my own demo by making the “Before” chat send on the physical key alone.</p>
-                <p><strong>The fix</strong> waits for an Enter that means “send”. It skips the shortcut during composition, when the key code is 229 or when the reported key isn’t Enter.</p>
               </div>
             </div>
           </div>
