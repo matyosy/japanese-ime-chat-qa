@@ -196,7 +196,16 @@
                   <div><dt>Composing <code>isComposing</code></dt><dd>true</dd></div>
                   <div><dt>Legacy value <code>keyCode</code></dt><dd>229</dd></div>
                 </dl>
-                <div class="insight"><b>4 <em>ms</em></b><p>In one trace, the rounded timestamps for keydown and input were 42,627 and 42,631 ms. I didn’t measure how long the screen looked blank.</p></div>
+                <div id="what-i-saw">
+                  <div class="insight">
+                    <b>4 <em>ms</em></b>
+                    <p>In one test, the rounded timestamps for keydown and input were 4 ms apart.</p>
+                  </div>
+                  <div class="observation">
+                    <h3>What I saw</h3>
+                    <p>In a separate test, <span lang="ja">日本語</span> seemed to flicker briefly when I pressed Enter to confirm it. After the fix, the text looked steady.</p>
+                  </div>
+                </div>
               </div>
               <div>
                 <h3>What the key meant</h3>

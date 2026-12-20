@@ -175,7 +175,9 @@ dd { font: 1.13em Consolas, monospace; color: var(--mint); }
 .insight { gap: 22px; }
 .insight b { font: 3.4rem/.93 var(--serif); white-space: nowrap; letter-spacing: -.08em; color: var(--mint); }
 .insight em { font-size: .8em; }
-.insight p { font-size: .92rem; color: #ebfaf2; }
+#what-i-saw { color: #ebfaf2; scroll-margin-top: 28px; }
+.observation { padding-top: 21px; margin-top: 22px; border-top: 1px solid #ffffff40; }
+.observation h3 { color: var(--mint); font-size: 1.12rem; font-weight: 650; margin-bottom: 8px; }
 table { width: 100%; text-align: left; border-collapse: collapse; margin: 36px 0; }
 th { font-weight: 600; }
 td, th { border-bottom: 1px solid var(--line); padding: 18px 15px 18px 0; }
