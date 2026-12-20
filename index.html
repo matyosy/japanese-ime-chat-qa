@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#063d32">
+  <meta name="description" content="Try a Japanese typing demo and see how a chat app can send an unfinished message. A native Japanese speaker’s independent QA case study.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Why press Enter mid-sentence? · Japanese Input QA</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./demo.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#demo">Skip to the interactive demo</a>
+  <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="replay" viewBox="0 0 24 24"><path d="M3.5 10A9 9 0 1 1 5 18M3.5 4v6h6"/></symbol>
+    <symbol id="enter" viewBox="0 0 24 24"><path d="M21 5v8H3m6-6-6 6 6 6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+    <symbol id="keyboard" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2.5"/><path d="M5.5 9h.1m4.2 0h.1m4.2 0h.1m4.2 0h.1M5.5 12h.1m4.2 0h.1m4.2 0h.1m4.2 0h.1M8 15h8"/></symbol>
+  </svg>
+  <div class="forest">
+    <header class="wrap">
+      <a class="brand" href="#top"><img src="./mark.svg" width="37" height="37" alt="">Japanese Input QA</a>
+      <nav aria-label="Main">
+        <a href="#demo">Demo</a><a href="#findings">Findings</a><a href="#results">Test results</a><a href="#references">References</a>
+      </nav>
+      <button class="menu" aria-expanded="false" aria-controls="smallnav" hidden>Menu <span></span></button>
+      <nav id="smallnav" aria-label="Mobile" hidden>
+        <a href="#demo">Demo</a><a href="#findings">Findings</a><a href="#results">Test results</a><a href="#references">References</a>
+      </nav>
+    </header>
+    <div class="hero wrap">
+      <div class="copy">
+        <p class="kicker"><i></i> Independent case study</p>
+        <h1>Why press Enter<br><em>mid-sentence?</em></h1>
+        <p class="lead">I use Enter to confirm a word in Japanese. What if the app sends it, but my draft looks unchanged?</p>
+        <a class="button" href="#demo">Try the demo <svg class="icon down"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="art" aria-hidden="true">
+        <canvas id="waves"></canvas>
+        <img src="./keys.svg" alt="" width="660" height="510" fetchpriority="high">
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="demo wrap pad" id="demo" aria-labelledby="demo-title">
+      <div class="section-head">
+        <div>
+          <p class="kicker"><span>01</span> Interactive demo</p>
+          <h2 id="demo-title">Try Japanese input</h2>
+        </div>
+        <div class="switch" role="group" aria-label="Choose demo mode" id="modes" hidden>
+          <button aria-pressed="true" aria-controls="guide" id="guided"><svg class="icon"><use href="#arrow"/></svg>Guided demo</button>
+          <button aria-pressed="false" aria-controls="live" id="keyboard-mode"><svg class="icon"><use href="#keyboard"/></svg>Your keyboard</button>
+        </div>
+      </div>
+      <noscript>Enable JavaScript to try the demo. You can still read the input sequence and the results.</noscript>
+      <div id="guide">
+        <p class="intro">Write <strong lang="ja">日本語</strong> (“Japanese”) without a Japanese keyboard. <a class="jump" href="#practice">Start the simulation <svg class="icon down"><use href="#arrow"/></svg></a></p>
+        <ol class="sequence" aria-label="How Japanese typing works">
+          <li data-step="1">
+            <div class="instruction">Type <kbd>nihongo</kbd></div>
+            <div class="word" lang="ja">にほんご</div>
+            <p>Type the sounds in Roman letters. They appear in hiragana.</p>
+          </li>
+          <li data-step="2">
+            <div class="instruction">Press <kbd>Space</kbd></div>
+            <div class="word" lang="ja"><span class="selection">日本語</span></div>
+            <p>Different words can sound alike. Choose the kanji for the meaning you want.</p>
+          </li>
+          <li data-step="3">
+            <div class="instruction">Press <kbd>Enter <svg class="icon"><use href="#enter"/></svg></kbd></div>
+            <div class="word" lang="ja">日本語<span class="caret"></span></div>
+            <p>Confirm the word and keep writing the sentence.</p>
+          </li>
+        </ol>
+        <div class="lab" id="practice" tabindex="-1">
+          <div class="toolbar">
+            <div>
+              <h3>Same keys, two chats</h3>
+              <p>Guided simulation</p>
+            </div>
+            <button id="reset" class="quiet"><svg class="icon"><use href="#replay"/></svg>Reset</button>
+          </div>
+          <div class="comparison">
+            <div class="chat before">
+              <div class="chat-head"><h4>Before the fix</h4><span class="count"><b>0</b> sent</span></div>
+              <div class="log"><span>Chat history</span><ol aria-label="Before the fix" lang="ja"></ol></div>
+              <div class="draft"><span lang="ja"></span></div>
+            </div>
+            <div class="chat after">
+              <div class="chat-head"><h4>After the fix</h4><span class="count"><b>0</b> sent</span></div>
+              <div class="log"><span>Chat history</span><ol aria-label="After the fix" lang="ja"></ol></div>
+              <div class="draft"><span lang="ja"></span></div>
+            </div>
+          </div>
+          <div class="controls">
+            <div aria-live="polite" aria-atomic="true">
+              <p class="progress" id="step">Step 1 of 4</p>
+              <p id="hint">Start with two empty chats.</p>
+            </div>
+            <button class="button dark" id="advance" disabled><span>Type nihongo</span><svg class="icon"><use href="#arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="live" hidden>
+        <p class="intro">Try your own Japanese input method (IME). Results depend on your browser and keyboard.</p>
+        <div class="lab live-box">
+          <div class="toolbar">
+            <div class="switch" id="versions" role="group" aria-label="Choose chat version">
+              <button id="before" aria-pressed="true">Before the fix</button>
+              <button id="after" aria-pressed="false">After the fix</button>
+            </div>
+            <button id="clear" class="quiet"><svg class="icon"><use href="#replay"/></svg>Reset</button>
+          </div>
+          <p class="directions">With a physical keyboard in Japanese mode, type <b>nihongo</b> and select <b lang="ja">日本語</b> with Space. Press Enter to confirm. Compare the draft and the sent count. Press Enter again to send, then repeat the same steps in the other version.</p>
+          <div class="live-chat">
+            <div class="chat-head"><h4>Chat history</h4><span class="count" aria-live="polite"><b id="total">0</b> sent</span></div>
+            <ol id="history" aria-label="Sent messages"></ol>
+            <label for="message">Your draft</label>
+            <div class="composer">
+              <input id="message" type="text" placeholder="Type here…" autocomplete="off" maxlength="400" spellcheck="false" aria-describedby="device">
+              <button class="button dark" id="send">Send <svg class="icon"><use href="#arrow"/></svg></button>
+            </div>
+            <p id="event" role="status">Waiting for Enter.</p>
+          </div>
+          <p id="device">Some touch keyboards don’t report physical Enter events. Use Send to add a message manually. Messages stay on this page. Reloading clears both chats.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="finding" id="findings" aria-labelledby="find-title">
+      <div class="wrap pad">
+        <div class="split">
+          <div>
+            <p class="kicker"><span>02</span> What I found</p>
+            <h2 id="find-title">Already sent.<br><em>Would you notice?</em></h2>
+            <p>After I confirmed <span lang="ja">日本語</span>, both drafts looked the same. Only when I checked the chat history could I see the difference. One chat had already sent the word.</p>
+            <p>When I pressed Enter again to send, I got <strong>two copies of the same message</strong> in the unfixed chat.</p>
+            <p>What if I kept typing instead? In Japanese, a few more characters can turn a direct instruction into a question. Someone could act on the first message before I finish the second.</p>
+          </div>
+          <aside class="example" aria-labelledby="example-title">
+            <p class="kicker" id="example-title">Illustrative example</p>
+            <div class="phrase">
+              <p>What could go out too soon</p>
+              <p lang="ja">公開して</p>
+              <p>“Publish it.”</p>
+            </div>
+            <div class="phrase">
+              <p>What the writer meant to ask</p>
+              <p lang="ja">公開して<mark>もいいですか？</mark></p>
+              <p>“May I publish it?”</p>
+            </div>
+          </aside>
+        </div>
+        <details id="trace">
+          <summary>
+            <span class="trace-icon" aria-hidden="true"><svg class="icon"><use href="#enter"/></svg></span>
+            <span>Why did the word come back?<small>Follow the Enter key through the app and the Japanese input method.</small></span>
+            <span class="expand" aria-hidden="true"></span>
+          </summary>
+          <div class="trace-body">
+            <p>As a native Japanese speaker, I use Enter for two different tasks. To see where my app confused them, I traced the first Enter in Edge with the Windows Japanese input method (IME).</p>
+            <ol class="timeline" aria-label="How the duplicate happened before the fix">
+              <li>
+                <p class="progress">First Enter · Confirm</p>
+                <h3>The app sends too soon</h3>
+                <div class="sample"><span>Draft</span><b>Empty</b><strong>1 sent</strong></div>
+                <p>The app sees the physical Enter key, sends the word and clears the field while the IME is still working.</p>
+              </li>
+              <li>
+                <p class="progress">Same Enter · <span>+4 ms</span></p>
+                <h3>The word returns</h3>
+                <div class="sample"><span>Draft</span><b lang="ja">日本語</b><strong>1 sent</strong></div>
+                <p>The browser inserts the confirmed word. The draft looks normal again. The first copy is still in the history.</p>
+              </li>
+              <li>
+                <p class="progress">Second Enter · Send</p>
+                <h3>A duplicate appears</h3>
+                <div class="sample"><span>Draft</span><b>Empty</b><strong>2 sent</strong></div>
+                <p>In a follow-up test I pressed Enter to send the restored draft. That put a second copy of the word in the history.</p>
+              </li>
+            </ol>
+            <div class="technical">
+              <div class="evidence">
+                <div class="evidence-head"><i></i> First Enter · Edge 159</div>
+                <dl>
+                  <div><dt>Physical key <code>code</code></dt><dd>Enter</dd></div>
+                  <div><dt>Reported key <code>key</code></dt><dd>Process</dd></div>
+                  <div><dt>Composing <code>isComposing</code></dt><dd>true</dd></div>
+                  <div><dt>Legacy value <code>keyCode</code></dt><dd>229</dd></div>
+                </dl>
+                <div class="insight"><b>4 <em>ms</em></b><p>In one trace, the rounded timestamps for keydown and input were 42,627 and 42,631 ms. I didn’t measure how long the screen looked blank.</p></div>
+              </div>
+              <div>
+                <h3>What the key meant</h3>
+                <p>My first prototype checked the key’s meaning, and I couldn’t reproduce the early send. The trace gave me a clue. Edge reported the physical key as <code>Enter</code> but its meaning as <code>Process</code>. The IME was still working.</p>
+                <p>I reproduced the bug in my own demo by making the “Before” chat send on the physical key alone.</p>
+                <p><strong>The fix</strong> waits for an Enter that means “send”. It skips the shortcut during composition, when the key code is 229 or when the reported key isn’t Enter.</p>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="wrap pad results" id="results" aria-labelledby="results-title">
+      <p class="kicker"><span>03</span> Fix verification</p>
+      <h2 id="results-title">Confirm first. <em>Send once.</em></h2>
+      <p class="intro">I tested the fix in my original comparison demo using Microsoft Edge 159 and the Windows Japanese IME.</p>
+      <table>
+        <thead><tr><th scope="col">Manual test</th><th scope="col">What happened</th><th scope="col">Sent count</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Confirm <span lang="ja">日本語</span> with Enter</th><td>The word stayed in the draft.</td><td>0 → 0</td></tr>
+          <tr><th scope="row">Press Enter again</th><td><span lang="ja">日本語</span> was sent once.</td><td>0 → 1</td></tr>
+          <tr><th scope="row">Type Hello and press Enter</th><td>Hello was sent once.</td><td>1 → 2</td></tr>
+        </tbody>
+      </table>
+      <div class="playwright">
+        <svg class="icon"><use href="#check"/></svg>
+        <div><h3>Separate Playwright regression test</h3>
+        <p>A simulated key event triggered the early send before the fix. All three checks passed after the fix. The automated test covers the page logic. I verified the real IME behavior manually.</p></div>
+      </div>
+    </section>
+
+    <section class="wrap pad refs" id="references" aria-labelledby="refs-title">
+      <p class="kicker"><span>04</span> References</p>
+      <h2 id="refs-title">Reports from real chat users</h2>
+      <p class="intro">Users described a similar symptom in two products. I built and tested my own example. I didn’t work on either product or verify the cause in their code.</p>
+      <div class="links">
+        <a target="_blank" rel="noopener noreferrer" href="https://community.intercom.com/api-webhooks-23/hitting-the-enter-key-while-entering-japanese-text-with-ime-mistakenly-sends-the-unfinished-text-to-chat-6577"><div><h3>Intercom</h3><p>Unfinished text sent during Japanese input</p></div><svg class="icon"><use href="#out"/></svg></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://forum.cursor.com/t/japanese-ime-input-causes-unintended-chat-submission-when-pressing-enter-key-in-browser-version-agent/132905"><div><h3>Cursor</h3><p>Unexpected submission in browser chat</p></div><svg class="icon"><use href="#out"/></svg></a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <div><a class="brand" href="#top"><img src="./mark.svg" width="37" height="37" alt="">Japanese Input QA</a>
+      <p>Independent project by a native Japanese speaker. I designed the manual checks and tested with a real IME. Codex assisted with code, event analysis, automated tests, the English report and this page.</p></div>
+      <a href="#top">Back to top <svg class="icon up"><use href="#arrow"/></svg></a>
+    </div>
+  </footer>
+</body>
+</html>
